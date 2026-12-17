@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.XR;
 
 public class VRComfort : MonoBehaviour
 {
@@ -15,8 +16,12 @@ public class VRComfort : MonoBehaviour
 
     void Update()
     {
-        float turn = Input.GetAxis("Horizontal2");
-        float targetFOV = Mathf.Abs(turn) > 0.1f ? comfortFOV : normalFOV;
+        InputDevice rightHand = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+        Vector2 turnInput = Vector2.zero;
+        if (rightHand.isValid)
+            rightHand.TryGetFeatureValue(CommonUsages.primary2DAxis, out turnInput);
+
+        float targetFOV = Mathf.Abs(turnInput.x) > 0.1f ? comfortFOV : normalFOV;
         cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, targetFOV, Time.deltaTime * transitionSpeed);
     }
 }
